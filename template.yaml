@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: 2010-09-09
+Transform:
+  - AWS::Serverless-2016-10-31
+Description: Notify User on registration
+
+Globals:
+  Function:
+    Timeout: 5
+    Runtime: nodejs20.x
+    Architectures:
+      - x86_64
+    MemorySize: 128
+    LoggingConfig:
+      LogFormat: JSON
+
+Resources:
+  RegisterApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: RegisterApi
+      StageName: dev
+
+  URLShortenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Lambda function to create register user account.
+      CodeUri: .
+      Handler: src/handler/register.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Publish
+              Resource: "*"
+      Events:
+        RegisterRoute:
+          Type: Api
+          Properties:
+            RestApiId: RegisterApi
+            Path: /register
+            Method: POST
+  
